@@ -1,0 +1,7 @@
+out/
+node_modules/
+*.key
+*.pem
+*keypair*
+*secret*
+.DS_Store
