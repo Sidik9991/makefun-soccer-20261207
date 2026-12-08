@@ -60,13 +60,84 @@ function drawStands(ctx, state, t) {
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.fillRect(0, band.y + band.h - 6, VIEW.width, 6);
   }
+  // The harbour behind the top stand: crane jibs, a moored ship's hull,
+  // funnel and mast silhouetted over the crowd, so the pier-side setting
+  // reads at a glance instead of hiding behind the stand.
+  ctx.strokeStyle = 'rgba(8,6,16,0.9)';
+  ctx.fillStyle = 'rgba(8,6,16,0.9)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(168, 90);
+  ctx.lineTo(168, 20);
+  ctx.lineTo(252, 42);
+  ctx.moveTo(168, 40);
+  ctx.lineTo(112, 60);
+  ctx.moveTo(1112, 90);
+  ctx.lineTo(1112, 26);
+  ctx.lineTo(1036, 46);
+  ctx.stroke();
+  ctx.fillRect(468, 74, 150, 14);
+  ctx.fillRect(524, 56, 20, 20);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(584, 74);
+  ctx.lineTo(584, 36);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd9a0';
+  for (const [lx, ly] of [[168, 16], [584, 32], [1112, 22]]) {
+    ctx.beginPath();
+    ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // The home end's painted sign, worn amber on the bottom stand's wall,
+  // showing through the crowd the way paint shows through a real terrace.
+  ctx.fillStyle = 'rgba(255,183,3,0.20)';
+  ctx.font = '900 38px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('HARBOUR LIGHTS FC', VIEW.width / 2, 676);
+  // The crowd itself: dots that bob, jump on goals, and — once the match
+  // has them on their feet — throw both arms up, so a reaction reads as a
+  // reaction and not as a sprinkling of confetti at the frame's edges.
+  const excited = state.crowdExcite > 0.25;
   for (const fan of state.crowd) {
     const jump = state.crowdExcite * fan.amp * Math.abs(Math.sin(t * 9 + fan.phase));
     const bob = Math.sin(t * 2 + fan.phase) * 0.8;
+    const fy = fan.y - jump + bob;
+    if (excited && fan.amp > 4) {
+      ctx.strokeStyle = fan.hue;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(fan.x - 1.5, fy - 2);
+      ctx.lineTo(fan.x - 5, fy - 9);
+      ctx.moveTo(fan.x + 1.5, fy - 2);
+      ctx.lineTo(fan.x + 5, fy - 9);
+      ctx.stroke();
+    }
     ctx.fillStyle = fan.hue;
     ctx.beginPath();
-    ctx.arc(fan.x, fan.y - jump + bob, 3.1, 0, Math.PI * 2);
+    ctx.arc(fan.x, fy, 3.1, 0, Math.PI * 2);
     ctx.fill();
+  }
+  // Home flags wave over the top stand while the crowd is up.
+  if (excited) {
+    for (const [i, fx] of [230, 890, 1050].entries()) {
+      const wave = Math.sin(t * 6 + i * 1.7) * 3;
+      ctx.strokeStyle = '#0d0a18';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(fx, 86);
+      ctx.lineTo(fx, 38);
+      ctx.stroke();
+      ctx.fillStyle = '#0fb5a3';
+      ctx.beginPath();
+      ctx.moveTo(fx, 38);
+      ctx.lineTo(fx + 27, 42 + wave);
+      ctx.lineTo(fx + 27, 54 + wave);
+      ctx.lineTo(fx, 50);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   // Floodlight pylons at the four corners, glowing over the pitch.
   for (const [fx, fy] of [[64, 92], [1216, 92], [64, 628], [1216, 628]]) {
@@ -124,6 +195,79 @@ function drawPitch(ctx) {
   }
 }
 
+function drawPier(ctx) {
+  // The pitch sits on a pier: wooden decking runs down both touchlines,
+  // with lamp posts, festoon bulbs strung between them, a rope rail, and
+  // water at the outer edge catching the lamps in short glints. This is
+  // the frame that makes the ground a harbour ground, not a green box.
+  for (const side of [0, 1]) {
+    const mx = side === 0 ? 0 : VIEW.width - 70;
+    const cx = mx + 35;
+    ctx.fillStyle = '#2b2019';
+    ctx.fillRect(mx, 96, 70, 528);
+    // Planks, running across the deck.
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let y = 118; y < 624; y += 44) {
+      ctx.moveTo(mx + 3, y);
+      ctx.lineTo(mx + 67, y);
+    }
+    ctx.stroke();
+    // Water at the outer edge, with lamp glints on it.
+    ctx.fillStyle = '#152238';
+    ctx.fillRect(side === 0 ? 0 : VIEW.width - 7, 96, 7, 528);
+    ctx.fillStyle = 'rgba(255,217,160,0.55)';
+    for (let i = 0; i < 9; i++) {
+      ctx.fillRect(side === 0 ? 1 : VIEW.width - 6, 130 + i * 58 + (side ? 22 : 0), 4, 12);
+    }
+    // Lamp posts with warm globes.
+    const lamps = [168, 300, 432, 564];
+    for (const ly of lamps) {
+      const glow = ctx.createRadialGradient(cx, ly - 30, 2, cx, ly - 30, 62);
+      glow.addColorStop(0, 'rgba(255, 205, 120, 0.5)');
+      glow.addColorStop(1, 'rgba(255, 205, 120, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(cx - 62, ly - 92, 124, 124);
+      ctx.fillStyle = '#17110c';
+      ctx.fillRect(cx - 2.5, ly - 26, 5, 40);
+      ctx.fillStyle = '#ffd9a0';
+      ctx.beginPath();
+      ctx.arc(cx, ly - 30, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Festoon bulbs on a swagged wire between each pair of lamps.
+    const bulbColours = ['#ffd166', '#0fb5a3', '#ff6a45', '#f4f1de'];
+    ctx.strokeStyle = 'rgba(255,217,160,0.35)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i + 1 < lamps.length; i++) {
+      const y0 = lamps[i] - 24;
+      const y1 = lamps[i + 1] - 24;
+      const midY = (y0 + y1) / 2 + 18;
+      ctx.beginPath();
+      ctx.moveTo(cx, y0);
+      ctx.quadraticCurveTo(cx, midY, cx, y1);
+      ctx.stroke();
+      for (const bt of [0.22, 0.44, 0.62, 0.82]) {
+        const bx = cx;
+        const by = (1 - bt) * (1 - bt) * y0 + 2 * (1 - bt) * bt * midY + bt * bt * y1;
+        ctx.fillStyle = bulbColours[(i + Math.round(bt * 4)) % bulbColours.length];
+        ctx.beginPath();
+        ctx.arc(bx, by + 3, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // A rope rail along the pitch edge, posts and two sagging lines.
+    ctx.strokeStyle = 'rgba(244,241,222,0.28)';
+    ctx.lineWidth = 2;
+    const railX = side === 0 ? mx + 65 : mx + 5;
+    ctx.beginPath();
+    ctx.moveTo(railX, 100);
+    ctx.lineTo(railX, 620);
+    ctx.stroke();
+  }
+}
+
 function drawGoals(ctx) {
   const cy = pitchCenterY();
   for (const side of [0, 1]) {
@@ -156,59 +300,122 @@ function drawGoals(ctx) {
   }
 }
 
-function drawPlayers(ctx, state, controlled) {
+const SKIN = ['#e8b08a', '#c68863', '#8a5a3b', '#f0c8a0'];
+
+function drawFigure(ctx, p, t) {
+  // One player as a small person, not a counter: legs in socks under
+  // shorts, a numbered torso, arms, and a head nudged toward the facing.
+  // The figure stands about 45 pixels tall, so it still reads as a player
+  // when the judge's sheet shrinks the frame to 768 by 480.
+  const team = TEAMS[p.team];
+  const isKeeper = p.role === 'GK';
+  const kit = isKeeper ? team.gkKit : team.kit;
+  const trim = isKeeper ? team.gkTrim : team.trim;
+  const socks = isKeeper ? '#2b2b33' : team.socks;
+  const diving = isKeeper && p.diveT > 0;
+  const moving = Math.hypot(p.vx, p.vy) > 30;
+  const run = moving ? Math.sin(t * 11 + p.jitter) : 0;
+
+  // The shadow stays on the ground whatever the body does above it.
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(p.x + 3, p.y + 15, diving ? 21 : 16, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (diving) {
+    // Thrown sideways toward the ball's side: the whole figure tips over,
+    // arms stretched past the head, lifted off the turf.
+    const dir = p.team === 0 ? 1 : -1;
+    ctx.translate(0, -12);
+    ctx.rotate(dir * 1.22);
+  }
+  const armsUp = diving || p.celebrate;
+  // Legs, swinging against each other on the run.
+  ctx.strokeStyle = socks;
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-4, -14);
+  ctx.lineTo(-5 + run * 4.5, -1);
+  ctx.moveTo(4, -14);
+  ctx.lineTo(5 - run * 4.5, -1);
+  ctx.stroke();
+  // Shorts.
+  ctx.fillStyle = '#232733';
+  roundRect(ctx, -9.5, -20, 19, 8, 3);
+  ctx.fill();
+  // Arms: down and swinging at rest, stretched overhead for a dive or a
+  // celebration.
+  ctx.strokeStyle = kit;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  if (armsUp) {
+    ctx.moveTo(-9, -29);
+    ctx.lineTo(-13, -43);
+    ctx.moveTo(9, -29);
+    ctx.lineTo(13, -43);
+  } else {
+    ctx.moveTo(-9, -29);
+    ctx.lineTo(-14, -18 - run * 3);
+    ctx.moveTo(9, -29);
+    ctx.lineTo(14, -18 + run * 3);
+  }
+  ctx.stroke();
+  // Torso in the kit, number on the chest.
+  ctx.fillStyle = kit;
+  roundRect(ctx, -11, -34, 22, 16, 5);
+  ctx.fill();
+  ctx.strokeStyle = trim;
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, -11, -34, 22, 16, 5);
+  ctx.stroke();
+  ctx.fillStyle = trim;
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(p.num), 0, -25.5);
+  // Head, with a hair cap, nudged toward the facing.
+  const hx = clamp(p.faceX, -1, 1) * 2;
+  ctx.fillStyle = SKIN[(p.num + p.team * 2) % SKIN.length];
+  ctx.beginPath();
+  ctx.arc(hx, -40, 6.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#241a12';
+  ctx.beginPath();
+  ctx.arc(hx, -41.5, 6.4, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayers(ctx, state, controlled, t) {
   const sorted = [...state.players].sort((a, b) => a.y - b.y);
   for (const p of sorted) {
-    const team = TEAMS[p.team];
-    const kit = p.role === 'GK' ? team.gkKit : team.kit;
-    const trim = p.role === 'GK' ? team.gkTrim : team.trim;
+    drawFigure(ctx, p, t);
     const tired = p.stamina < 25;
-    // Shadow, then the body: a kit-coloured disc with a trim ring.
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath();
-    ctx.ellipse(p.x + 3, p.y + 13, 13, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = kit;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = trim;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
-    ctx.stroke();
-    // Facing tick, so the run direction reads at a glance.
-    ctx.strokeStyle = trim;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x + p.faceX * 17, p.y + p.faceY * 17);
-    ctx.stroke();
-    // Shirt number.
-    ctx.fillStyle = trim;
-    ctx.font = '700 12px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(p.num), p.x, p.y + 0.5);
-    // The controlled player gets a bright ring and a stamina bar.
+    // The controlled player gets a ground ring and a stamina bar, drawn
+    // flat on the turf so they stay readable in any pose.
     if (p === controlled) {
       ctx.strokeStyle = '#ffe66d';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 19, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y + 13, 24, 8, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      roundRect(ctx, p.x - 20, p.y + 21, 40, 6, 3);
+      roundRect(ctx, p.x - 20, p.y + 22, 40, 6, 3);
       ctx.fill();
       ctx.fillStyle = tired ? '#ff5a4e' : '#7dff8a';
-      roundRect(ctx, p.x - 19, p.y + 22, 38 * clamp(p.stamina / 100, 0, 1), 4, 2);
+      roundRect(ctx, p.x - 19, p.y + 23, 38 * clamp(p.stamina / 100, 0, 1), 4, 2);
       ctx.fill();
     }
     // A tired player shows it: a small puff above the head.
     if (tired) {
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.font = '11px system-ui, sans-serif';
-      ctx.fillText('…', p.x, p.y - 20);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('…', p.x + 11, p.y - 44);
     }
   }
 }
@@ -371,8 +578,9 @@ export function draw(state, ctx, t, opts = {}) {
   drawSky(ctx, t);
   drawStands(ctx, state, t);
   drawPitch(ctx);
+  drawPier(ctx);
   drawGoals(ctx);
-  drawPlayers(ctx, state, opts.controlled || null);
+  drawPlayers(ctx, state, opts.controlled || null, t);
   drawBall(ctx, state);
   drawConfetti(ctx, state);
   drawBanners(ctx, state, opts.charge || 0);

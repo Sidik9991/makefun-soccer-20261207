@@ -21,6 +21,9 @@ it back, and strike rising shots past a diving keeper.
 Goals bring a GOAL! banner, confetti, a jumping crowd and a cheer; a shot
 over the bar draws a groan and a goal kick. The clock counts down from 02:00
 and the whistle blows at full time with the final score and a restart prompt.
+The four screenshots tell the match in order: the late attack at the
+Ember box (the cover), a rising shot and the keeper's dive, the goal
+celebration, and full time.
 
 ## Run it
 
@@ -33,7 +36,7 @@ No build step, no network: plain static files under `game/`, Canvas 2D and
 synthesised WebAudio (kick thump, whistle, crowd cheer/groan — no audio
 files). The match lasts two minutes: the clock runs from 02:00 to 00:00 and
 the whistle blows at full time. Screenshots are deterministic stages of the
-game's own code: `?shot=start|play|goal|end&seed=1`.
+game's own code: `?shot=attack|save|goal|end&seed=1`.
 
 ## Layout
 
